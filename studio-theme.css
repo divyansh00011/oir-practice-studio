@@ -1,0 +1,9 @@
+/* Shared visual identity, scoped to common controls; existing engines retain their functional layouts. */
+:root{--studio-brand:#102c32;--studio-green:#16675a;--studio-gold:#b68a34}
+:focus-visible{outline:3px solid var(--studio-gold);outline-offset:3px}
+header a.studio-brand-link{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:9px;line-height:1.2;font-weight:750}
+.studio-brand-link img{width:34px;height:34px;flex:none}
+.studio-home-link{color:inherit;text-decoration:none;white-space:nowrap;font-size:13px;font-weight:650}
+.studio-home-link:hover{text-decoration:underline}
+@media(max-width:480px){header .studio-brand-link img{width:30px;height:30px}header .studio-brand-link{font-size:14px}header small{font-size:10px}header{flex-wrap:wrap}header .studio-home-link{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
