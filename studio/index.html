@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142524"><title>SSB Practice Studio | Online Edition</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div id="app">
+<aside id="sidebar">
+<div class="brand"><span class="brandmark">S</span><div><strong>SSB Studio</strong><small>Practice workspace</small></div></div>
+<nav id="nav">
+<button data-view="home" class="active"><span>⌂</span> Overview</button>
+<div class="nav-title">SELECTION JOURNEY</div>
+<button data-view="Screening"><span>01</span> Stage I · Screening</button>
+<button data-view="Psychology"><span>02</span> Psychology</button>
+<button data-view="GTO"><span>03</span> Group testing</button>
+<button data-view="Interview"><span>04</span> Interview</button>
+<button data-view="Knowledge"><span>05</span> General awareness</button>
+<div class="nav-title">YOUR WORKSPACE</div>
+<button data-view="combined"><span>▤</span> Combined mocks</button>
+<button data-view="library"><span>▧</span> Study library</button>
+<button data-view="history"><span>◷</span> Practice history</button>
+<button data-view="import"><span>＋</span> Personal resources</button>
+</nav>
+<div class="side-footer"><span class="status-dot"></span><span>Online practice<br><small>Progress stays on this device.</small></span></div>
+</aside>
+<main><header class="top"><button id="menu" class="icon-button" aria-label="Open menu">☰</button><div><span class="path">WORKSPACE / <span id="crumb">OVERVIEW</span></span></div><span class="local-pill"><i></i> Online</span></header>
+<div id="view" tabindex="-1"></div></main></div>
+<div id="toast" role="status"></div>
+<dialog id="confirmDialog"><h2 id="dialogTitle"></h2><p id="dialogText"></p><div class="actions"><button id="dialogCancel">Cancel</button><button class="solid" id="dialogYes">Continue</button></div></dialog>
+<script src="assets/words.js"></script><script src="assets/content.js"></script><script src="assets/catalog.js"></script><script src="assets/banks.js"></script><script src="assets/app.js"></script></body></html>
