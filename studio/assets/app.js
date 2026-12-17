@@ -134,19 +134,20 @@ const studyNotes={
  gk:['Use the learning sources below for current information.','Separate facts from interpretations and keep dates in mind.','Try answering before revealing the reference note.']
 };
 let bankModule='oir',bankQuery='',bankPaper='all',bankPage=0;
-function bankEntries(id){return paperSets[id].flatMap((p,i)=>p.questions.map((q,j)=>({q,paper:p.name,paperIndex:i,index:j+1})))}
+function bankEntries(id){return papers(id).flatMap((p,i)=>p.questions.map((q,j)=>({q,paper:p.name,paperIndex:i,index:j+1})))}
 function bankMatches(id,query='',paper='all'){let needle=query.trim().toLowerCase();return bankEntries(id).filter(x=>(paper==='all'||String(x.paperIndex)===String(paper))&&(!needle||[x.q.stem,x.q.topic,x.q.detail,x.paper].join(' ').toLowerCase().includes(needle)))}
 function library(){
  openView('library',()=>{
  const stage=filterCategory;
  const mods=MODULES.filter(m=>stage==='All resources'||m.stage===stage);
  view.innerHTML=heading('Online study library','Read the complete built-in practice collection, revise concepts and start timed tests. No PDF upload or account required.')+
- '<div class="stats">'+stat(MODULES.length,'Study modules')+stat(Object.values(paperSets).reduce((n,p)=>n+p.length,0),'Ready-to-use papers')+stat(Object.values(paperSets).flat().reduce((n,p)=>n+p.questions.length,0),'Questions and prompts')+'</div>'+
+ '<div class="stats">'+stat(MODULES.length,'Study modules')+stat(MODULES.reduce((n,m)=>n+papers(m.id).length,0),'Ready-to-use papers')+stat(MODULES.reduce((n,m)=>n+bankEntries(m.id).length,0),'Questions and prompts')+'</div>'+
  '<div class="section-head"><h2>Study by module</h2><select aria-label="Filter study modules" id="libraryStage">'+['All resources','Screening','Psychology','GTO','Interview','Knowledge'].map(x=>'<option '+(x===stage?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>'+
  '<div class="grid two">'+mods.map(m=>'<article class="card study-module"><div class="tile-top"><span class="tag">'+esc(m.short)+'</span><small>'+bankEntries(m.id).length+' items</small></div><h3>'+esc(m.title)+'</h3><p>'+esc(m.desc)+'</p><div class="actions">'+btn('Read practice bank','bank:'+m.id,'solid')+btn('Timed tests','module:'+m.id,'secondary')+btn('Build from PDF','pdf-builder:'+m.id,'secondary')+'</div></article>').join('')+'</div>'+
  '<div class="section-head"><h2>Public learning sources</h2></div><div class="list">'+publicSources.map(r=>'<article class="list-row"><div><h3>'+esc(r.title)+'</h3><p>'+esc(r.desc)+'</p></div><a class="source-link secondary" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">Open source</a></article>').join('')+'</div>'+
  '<details class="card bibliography"><summary>Source bibliography · '+window.RESOURCE_CATALOG.length+' reference titles</summary><p class="sub">These titles identify private study references, not hosted files. Some publications require separate access from their rights holder.</p><ul>'+window.RESOURCE_CATALOG.map(r=>'<li>'+esc(r.name)+' <small>· '+esc(r.tag)+'</small></li>').join('')+'</ul></details>'+
- '<div class="section-head"><h2>Your own saved files</h2>'+btn('Open personal files','go:import','secondary')+'</div><p class="sub">Files saved in your own browser are separate from the shared study collection. You never need to attach a PDF to use the online practice bank.</p>';
+ (isAccount()&&window.AccountWorkspace?.references().length?'<div class="section-head"><h2>Your private source library</h2></div><p class="sub">Original files open in your Drive or ChatGPT Library, subject to their existing access permissions. The practice bank includes your original timed papers.</p><div class="list">'+window.AccountWorkspace.references().map(x=>'<article class="list-row"><div><h3>'+esc(x.title)+'</h3><p>'+ (x.seed?'Preloaded reference':'Saved reference')+'</p></div><a class="source-link secondary" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Open original</a></article>').join('')+'</div>':'')+
+ '<div class="section-head"><h2>Your own saved files</h2>'+btn('Open personal files','go:import','secondary')+'</div><p class="sub">Your saved files are separate from the shared collection. In account mode they are saved privately online; in guest mode they stay on this device.</p>';
  $('libraryStage').onchange=e=>{filterCategory=e.target.value;library()};
  })
 }
@@ -158,7 +159,7 @@ function showBank(id,reset=true){
  view.innerHTML=btn('‹ Study library','go:library','back')+heading(m.title+' · Study bank','Untimed reading and revision · '+bankEntries(id).length+' original practice items')+
  '<div class="card study-guide"><h2>Study guide</h2><ul>'+studyNotes[id].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
  '<div class="section-head"><h2>Practice material</h2>'+btn('Start timed tests','module:'+id,'solid')+'</div>'+
- '<div class="filters bank-filters"><input id="bankSearch" aria-label="Search questions" placeholder="Search questions, topics or papers" value="'+esc(bankQuery)+'"><select aria-label="Select practice paper" id="bankPaper"><option value="all">All papers</option>'+paperSets[id].map((p,i)=>'<option value="'+i+'" '+(String(bankPaper)===String(i)?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></div>'+
+ '<div class="filters bank-filters"><input id="bankSearch" aria-label="Search questions" placeholder="Search questions, topics or papers" value="'+esc(bankQuery)+'"><select aria-label="Select practice paper" id="bankPaper"><option value="all">All papers</option>'+papers(id).map((p,i)=>'<option value="'+i+'" '+(String(bankPaper)===String(i)?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></div>'+
  '<div class="bank-meta" id="bankMeta"></div><div id="bankList" class="list"></div><div id="bankPager" class="actions bank-pager"></div>';
  $('bankSearch').oninput=e=>{bankQuery=e.target.value;bankPage=0;renderBank()};
  $('bankPaper').onchange=e=>{bankPaper=e.target.value;bankPage=0;renderBank()};renderBank();
