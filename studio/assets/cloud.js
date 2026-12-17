@@ -31,7 +31,7 @@
    if(!enabled())return false;
    if(!initializing)initializing=(async()=>{
      const sdk=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-     client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ssb-studio-cloud-session-v1'}});
+     client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'ssb-studio-cloud-session-v1'}});
      client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){clear();busy=false;notify()}else if(['SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(()=>{if(!user&&!busy)loadSession().catch(()=>{})},0)});
      await loadSession();return true
    })();
@@ -42,7 +42,14 @@
    const result=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname+'#account'}}):await client.auth.signInWithPassword({email,password});
    fail(result.error);
    if(result.data.session){await loadSession();if(!user)throw Error('Could not verify the session.');return 'Signed in.'}
-   return 'Check your email to confirm your account. Then sign in.'
+   return 'Check your email to confirm your account in this browser. If the email does not arrive, use GitHub sign-in.'
+ }
+ const githubEnabled=()=>enabled()&&cfg.github===true;
+ async function loginGithub(){
+   if(!githubEnabled())throw Error('GitHub sign-in is not enabled.');
+   await init();
+   const result=await client.auth.signInWithOAuth({provider:'github',options:{redirectTo:location.origin+location.pathname,scopes:'user:email'}});
+   fail(result.error);
  }
  async function logout(){
    if(!client)return;const r=await client.auth.signOut({scope:'local'});fail(r.error);clear();busy=false;notify()
@@ -74,5 +81,5 @@
  }
  const saveJSON=(kind,value,title,category)=>save(kind,new Blob([JSON.stringify(value)],{type:'application/json'}),title,category);
  const getJSON=async row=>JSON.parse(await (await get(row)).text());
- window.StudioCloud={enabled,init,login,logout,refresh,save,saveJSON,get,getJSON,remove,snapshot,subscribe(fn){subscriptions.push(fn);return ()=>subscriptions=subscriptions.filter(x=>x!==fn)}};
+ window.StudioCloud={enabled,githubEnabled,init,login,loginGithub,logout,refresh,save,saveJSON,get,getJSON,remove,snapshot,subscribe(fn){subscriptions.push(fn);return ()=>subscriptions=subscriptions.filter(x=>x!==fn)}};
 })();
