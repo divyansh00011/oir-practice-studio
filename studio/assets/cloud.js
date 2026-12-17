@@ -19,6 +19,15 @@
    if(!user)throw Error('Sign in first.');
    const id=user.id,t=epoch;items=await rows(id,t);check(id,t);notify();return items.slice()
  }
+ async function ownerLibrary(){
+   if(!user)throw Error('Sign in first.');
+   const id=user.id,t=epoch;let all=[],page=0;
+   for(;;){
+     const {data,error}=await client.from('studio_owner_library').select('kind,item_key,payload').order('item_key',{ascending:true}).range(page*100,page*100+99);
+     fail(error);check(id,t);all.push(...data);if(data.length<100)break;page++;
+   }
+   return all;
+ }
  async function loadSession(){
    if(!client)return;
    const generation=++epoch;busy=true;items=[];user=null;notify();
@@ -81,5 +90,5 @@
  }
  const saveJSON=(kind,value,title,category)=>save(kind,new Blob([JSON.stringify(value)],{type:'application/json'}),title,category);
  const getJSON=async row=>JSON.parse(await (await get(row)).text());
- window.StudioCloud={enabled,githubEnabled,init,login,loginGithub,logout,refresh,save,saveJSON,get,getJSON,remove,snapshot,subscribe(fn){subscriptions.push(fn);return ()=>subscriptions=subscriptions.filter(x=>x!==fn)}};
+ window.StudioCloud={enabled,githubEnabled,init,login,loginGithub,logout,refresh,ownerLibrary,save,saveJSON,get,getJSON,remove,snapshot,subscribe(fn){subscriptions.push(fn);return ()=>subscriptions=subscriptions.filter(x=>x!==fn)}};
 })();
