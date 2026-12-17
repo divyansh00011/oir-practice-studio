@@ -148,11 +148,11 @@
    return {id,drafts:imageMode?drafts:parseDrafts(id,pages),total:pdf.numPages,first,last:max,empty,imageMode};
   }finally{if(pdf)await pdf.destroy();else await task.destroy().catch(()=>{})}
  }
- function currentFile(){
+ async function currentFile(){
   let selected=$('pdfUpload')?.files?.[0];if(selected)return selected;
   if(state?.sampleFile)return state.sampleFile;
   const hash=$('pdfSaved')?.value;const doc=localDocuments.find(d=>d.hash===hash);
-  if(doc){const blob=doc.blob;return {name:doc.name,size:blob.size,arrayBuffer:()=>blob.arrayBuffer()}}return null;
+  if(doc){const blob=await documentBlob(doc);return {name:doc.name,size:blob.size,arrayBuffer:()=>blob.arrayBuffer()}}return null;
  }
  function open(target='auto'){
   ++generation;state={id:rules[target]?target:'auto',drafts:[],busy:false,warn:'',file:null,lastResult:null};
@@ -176,7 +176,7 @@
  async function analyze(){
   if(state.busy)return;
   if(!$('pdfRights').checked){$('pdfStatus').textContent='Confirm that you own the material or have conversion permission.';return}
-  const f=currentFile();if(!f){$('pdfStatus').textContent='Choose a PDF or one of your saved files.';return}
+  const identity=window.AccountWorkspace?.identity();let f;try{f=await currentFile()}catch(e){if(current==='pdf-builder')$('pdfStatus').textContent=e.message;return}if(identity!==window.AccountWorkspace?.identity()||current!=='pdf-builder')return;if(!f){$('pdfStatus').textContent='Choose a PDF or one of your saved files.';return}
   const first=Math.max(1,Math.floor(Number($('pdfFirst').value)||1)),last=Math.floor(Number($('pdfLast').value)||0);
   if(last&&last<first){$('pdfStatus').textContent='Last page must be at or after first page.';return}
   const my=++generation;state.busy=true;state.drafts=[];$('pdfReview').innerHTML='';for(const key of ['pdfAnalyze','pdfSample','pdfPictureSample','pdfModule','pdfUpload','pdfSaved','pdfFirst','pdfLast','pdfRights'])$(key).disabled=true;$('pdfStatus').textContent='Opening PDF securely on this device…';
@@ -208,18 +208,18 @@
   updateReady();
  }
  function updateReady(){let chosen=state.drafts.filter(q=>q.on),complete=chosen.filter(q=>ready(q,state.id)).length,missing=chosen.length-complete;$('pdfReady').textContent=complete+' ready'+(missing?' · '+missing+' need review':'');$('pdfSave').disabled=complete===0||missing>0}
- function save(){
+ async function save(){
   if(!$('pdfRights').checked){$('pdfSaveStatus').textContent='Confirm conversion permission before saving.';return}
   const id=state.id,chosen=state.drafts.filter(q=>q.on);if(!chosen.length||chosen.some(q=>!ready(q,id))){$('pdfSaveStatus').textContent='Complete or deselect every incomplete item.';return}
   const title=$('pdfTitle').value.trim()||'Personal PDF · '+moduleFor(id).short;
   const result=makePapers(id,chosen,title,$('pdfTatBlank')?.checked);
   if(!result.sets.length){$('pdfSaveStatus').textContent='No new usable items. Identical material is already in your practice bank.';return}
   const candidate=[...imported,...result.sets];
-  try{localStorage.setItem('ssbstudio-v3-papers',JSON.stringify(candidate))}catch(e){$('pdfSaveStatus').textContent='Browser storage is full or unavailable. Reduce the selected image pages or remove older personal practice data.';return}
+  const identity=window.AccountWorkspace?.identity(),my=generation;$('pdfSave').disabled=true;try{await store('papers',candidate)}catch(e){if(my===generation&&current==='pdf-builder'){$('pdfSaveStatus').textContent='Could not save: '+e.message;$('pdfSave').disabled=false;}return}if(identity!==window.AccountWorkspace?.identity()||my!==generation||current!=='pdf-builder')return;
   imported=candidate;
   const firstIndex=papers(id).length-result.sets.length;
   let saveDest=$('pdfReview');saveDest.innerHTML='<div class="card"><h2>Practice sets created</h2><p class="sub">'+result.sets.length+' private set(s) · '+result.items+' new items'+(result.duplicates?' · '+result.duplicates+' duplicates skipped':'')+'. Start a timed practice now or find the papers in '+esc(moduleFor(id).short)+'.</p><div class="list">'+result.sets.map((x,i)=>'<div class="list-row"><div><h3>'+esc(x.paper.name)+'</h3><small>'+esc(testItems(x.paper))+' · '+esc(timeLabel(testDuration(x.paper)))+'</small></div>'+btn('Start practice','prep:'+id+':'+(firstIndex+i),'solid')+'</div>').join('')+'</div><div class="actions">'+btn('All '+moduleFor(id).short+' tests','module:'+id,'secondary')+btn('Build another PDF set','pdf-builder:'+id,'secondary')+'</div></div>';
-  $('pdfStatus').textContent='Saved privately in this browser.';state.drafts=[];toast('Practice sets created.');
+  $('pdfStatus').textContent=isAccount()?'Saved to your private account.':'Saved privately in this browser.';state.drafts=[];toast('Practice sets created.');
  }
- window.PDFStudio={open,parseDrafts,inferModule,textLines,makePapers,ready};
+ window.PDFStudio={open,parseDrafts,inferModule,textLines,makePapers,ready,reset(){++generation;state=null}};
 })();
