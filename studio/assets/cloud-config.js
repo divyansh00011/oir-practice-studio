@@ -1,6 +1,7 @@
-/* Enable only after applying workspace-schema.sql and verifying real isolation. */
+/* Public browser configuration. Database and Storage access are protected by RLS. */
 window.STUDIO_CLOUD_CONFIG = Object.freeze({
- enabled: false,
+ enabled: true,
+ github: true,
  url: 'https://euqtfhczcnbynddxptou.supabase.co',
- publishableKey: ''
+ publishableKey: 'sb_publishable_2PCch89cLwMB_aDLSUDFKw_Mwpnt9Ir'
 });
