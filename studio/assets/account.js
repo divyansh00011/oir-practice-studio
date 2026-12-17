@@ -106,6 +106,6 @@
    })
  }
  cloud.subscribe(s=>{if(accountId&&s.user?.id!==accountId){clearPrivate()}setLabel()});
- window.AccountWorkspace={active,identity,documents,getDocument,removeDocument,attach,saveState,readState,open};
+ window.AccountWorkspace={active,identity,restoring:()=>restoring,documents,getDocument,removeDocument,attach,saveState,readState,open};
  (async()=>{try{if(await cloud.init()&&cloud.snapshot().user&&!exam?.active)await restore();else if(location.hash==='#account')open()}catch(e){if(location.hash==='#account'){open();status('Could not connect: '+e.message)}}})();
 })();
