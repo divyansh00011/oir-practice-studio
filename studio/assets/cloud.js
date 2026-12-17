@@ -32,7 +32,7 @@
    if(!initializing)initializing=(async()=>{
      const sdk=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
      client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ssb-studio-cloud-session-v1'}});
-     client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){clear();busy=false;notify()}else if(['SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(()=>{if(!user)loadSession().catch(()=>{})},0)});
+     client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){clear();busy=false;notify()}else if(['SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(()=>{if(!user&&!busy)loadSession().catch(()=>{})},0)});
      await loadSession();return true
    })();
    try{return await initializing}catch(e){initializing=null;throw e}
