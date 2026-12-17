@@ -22,3 +22,5 @@ main{min-width:0}#view{max-width:1260px;margin:0 auto;padding:32px;outline:none}
 .set-button .actions button{min-height:42px;flex:1;font-size:14px;white-space:nowrap}
 .practice-media{margin:12px 0}.practice-media .pic{max-width:100%;object-fit:contain}.practice-media figcaption{font-size:12px;line-height:1.5;margin-top:8px;overflow-wrap:anywhere;color:var(--muted)}
 .location-data{overflow:auto;margin:16px 0}.location-data table{border-collapse:collapse;width:100%}.location-data th,.location-data td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+
+.private-source-panel{margin:20px 0}.private-source-panel summary,details.card>summary{font-weight:700;color:var(--green);cursor:pointer}.private-source-panel .list{margin-top:12px}#passwordForm{max-width:480px}#passwordForm .inline{margin:12px 0}#passwordForm button{margin-top:8px}
