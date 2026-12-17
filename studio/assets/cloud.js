@@ -60,6 +60,15 @@
    const result=await client.auth.signInWithOAuth({provider:'github',options:{redirectTo:location.origin+location.pathname,scopes:'user:email'}});
    fail(result.error);
  }
+ async function setPassword(password){
+   await init();if(!user||!client)throw Error('Sign in to your existing account first.');
+   if(typeof password!=='string'||password.length<12)throw Error('Use at least 12 characters.');
+   const id=user.id,t=epoch;const verified=await client.auth.getUser();fail(verified.error);check(id,t);
+   if(verified.data.user?.id!==id||!verified.data.user.email_confirmed_at)throw Error('Sign in with your verified email or GitHub first.');
+   const result=await client.auth.updateUser({password});fail(result.error);check(id,t);
+   if(result.data?.user?.id!==id)throw Error('Account changed; sign in again.');
+   return 'Password saved. On another device, use your existing email and this new password.';
+ }
  async function logout(){
    if(!client)return;const r=await client.auth.signOut({scope:'local'});fail(r.error);clear();busy=false;notify()
  }
@@ -90,5 +99,5 @@
  }
  const saveJSON=(kind,value,title,category)=>save(kind,new Blob([JSON.stringify(value)],{type:'application/json'}),title,category);
  const getJSON=async row=>JSON.parse(await (await get(row)).text());
- window.StudioCloud={enabled,githubEnabled,init,login,loginGithub,logout,refresh,ownerLibrary,save,saveJSON,get,getJSON,remove,snapshot,subscribe(fn){subscriptions.push(fn);return ()=>subscriptions=subscriptions.filter(x=>x!==fn)}};
+ window.StudioCloud={enabled,githubEnabled,init,login,loginGithub,setPassword,logout,refresh,ownerLibrary,save,saveJSON,get,getJSON,remove,snapshot,subscribe(fn){subscriptions.push(fn);return ()=>subscriptions=subscriptions.filter(x=>x!==fn)}};
 })();
